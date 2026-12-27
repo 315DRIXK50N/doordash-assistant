@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoorDash Assistant</title>
+
+<style>
+body {
+    background: #111827;
+    color: white;
+    font-family: Arial;
+    padding: 20px;
+}
+
+h1 { color: #ff5722; }
+
+.card {
+    background: #1f2937;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 15px;
+}
+
+input, button {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+    box-sizing: border-box;
+}
+
+button {
+    background: #ff5722;
+    color: white;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>DoorDash Assistant</h1>
+<p>Tu asistente inteligente de entregas</p>
+
+<div class="card">
+<h2>Configuración</h2>
+<p>Pago mínimo: $30</p>
+<p>Ganancia mínima: $2 por milla</p>
+<p>Zonas: NYC</p>
+</div>
+
+<div class="card">
+<h2>Calculadora de pedidos</h2>
+
+<input id="pay" type="number" placeholder="Pago del pedido ($)">
+
+<input id="miles" type="number" placeholder="Distancia (millas)">
+
+<button onclick="calculate()">Analizar pedido</button>
+
+<h3 id="result">Esperando pedido...</h3>
+</div>
+
+<script>
+function calculate() {
+    let pay = Number(document.getElementById("pay").value);
+    let miles = Number(document.getElementById("miles").value);
+
+    if (pay <= 0 || miles <= 0) {
+        document.getElementById("result").innerText =
+        "Introduce valores válidos";
+        return;
+    }
+
+    let rate = pay / miles;
+
+    if (pay >= 30 && rate >= 2) {
+        document.getElementById("result").innerText =
+        "🔥 PEDIDO RENTABLE: $" + rate.toFixed(2) + "/milla";
+    } else {
+        document.getElementById("result").innerText =
+        "❌ PEDIDO DESCARTADO: $" + rate.toFixed(2) + "/milla";
+    }
+}
+</script>
+
+</body>
+</html>
