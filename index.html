@@ -2,39 +2,40 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DoorDash Assistant</title>
 
 <style>
 body {
-    background: #111827;
-    color: white;
-    font-family: Arial;
-    padding: 20px;
+ background:#111827;
+ color:white;
+ font-family:Arial;
+ padding:20px;
 }
-
-h1 { color: #ff5722; }
-
+h1 {color:#ff5722;}
 .card {
-    background: #1f2937;
-    padding: 20px;
-    margin: 15px 0;
-    border-radius: 15px;
+ background:#1f2937;
+ padding:18px;
+ margin:15px 0;
+ border-radius:14px;
 }
-
-input, button {
-    width: 100%;
-    padding: 13px;
-    margin: 8px 0;
-    border-radius: 8px;
-    border: none;
-    box-sizing: border-box;
+input,button {
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:0;
+ border-radius:8px;
+ box-sizing:border-box;
 }
-
 button {
-    background: #ff5722;
-    color: white;
-    font-weight: bold;
+ background:#ff5722;
+ color:white;
+ font-weight:bold;
+}
+.result {color:#22c55e;font-weight:bold;}
+.item {
+ border-bottom:1px solid #444;
+ padding:10px 0;
 }
 </style>
 </head>
@@ -63,27 +64,83 @@ button {
 <h3 id="result">Esperando pedido...</h3>
 </div>
 
+<div class="card">
+<h2>Estadísticas</h2>
+<p>Pedidos analizados: <span id="total">0</span></p>
+<p>Pedidos rentables: <span id="good">0</span></p>
+<p>Ganancia potencial: $<span id="earnings">0.00</span></p>
+</div>
+
+<div class="card">
+<h2>Historial de pedidos</h2>
+<div id="history"></div>
+<button onclick="clearHistory()">Borrar historial</button>
+</div>
+
 <script>
+
+let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
 function calculate() {
-    let pay = Number(document.getElementById("pay").value);
-    let miles = Number(document.getElementById("miles").value);
 
-    if (pay <= 0 || miles <= 0) {
-        document.getElementById("result").innerText =
-        "Introduce valores válidos";
-        return;
-    }
+ let pay = Number(document.getElementById("pay").value);
+ let miles = Number(document.getElementById("miles").value);
 
-    let rate = pay / miles;
+ if(pay <= 0 || miles <= 0) {
+  document.getElementById("result").innerText="Introduce valores válidos";
+  return;
+ }
 
-    if (pay >= 30 && rate >= 2) {
-        document.getElementById("result").innerText =
-        "🔥 PEDIDO RENTABLE: $" + rate.toFixed(2) + "/milla";
-    } else {
-        document.getElementById("result").innerText =
-        "❌ PEDIDO DESCARTADO: $" + rate.toFixed(2) + "/milla";
-    }
+ let rate = pay/miles;
+ let good = pay >= 30 && rate >= 2;
+
+ let order = {pay,miles,rate,good};
+
+ orders.unshift(order);
+
+ localStorage.setItem("orders",JSON.stringify(orders));
+
+ document.getElementById("result").innerText =
+ good ? "🔥 RENTABLE: $"+rate.toFixed(2)+"/milla"
+ : "❌ NO CALIFICA: $"+rate.toFixed(2)+"/milla";
+
+ update();
+
 }
+
+function update() {
+
+ document.getElementById("total").innerText=orders.length;
+
+ document.getElementById("good").innerText=
+ orders.filter(o=>o.good).length;
+
+ let earnings=orders.filter(o=>o.good)
+ .reduce((sum,o)=>sum+o.pay,0);
+
+ document.getElementById("earnings").innerText=earnings.toFixed(2);
+
+ document.getElementById("history").innerHTML=
+ orders.map(o=>`
+ <div class="item">
+ ${o.good?"🔥":"❌"} $${o.pay.toFixed(2)}
+ | ${o.miles} millas
+ | $${o.rate.toFixed(2)}/milla
+ </div>
+ `).join("");
+
+}
+
+function clearHistory() {
+ if(confirm("¿Borrar todo el historial?")) {
+  orders=[];
+  localStorage.removeItem("orders");
+  update();
+ }
+}
+
+update();
+
 </script>
 
 </body>
