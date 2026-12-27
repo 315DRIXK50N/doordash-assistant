@@ -81,6 +81,30 @@ button {
 
 let orders = JSON.parse(localStorage.getItem("orders") || "[]");
 
+ function playAlert() {
+    try {
+        const audio = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = 880;
+        gain.gain.value = 0.15;
+
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 0.4);
+    } catch(e) {
+        console.log("Sonido no disponible");
+    }
+}
+
+function showAlert(message) {
+    alert("🔥 DASH HUNTER\n\n" + message);
+    playAlert();
+}
+
 function calculate() {
 
  let pay = Number(document.getElementById("pay").value);
@@ -101,8 +125,14 @@ function calculate() {
  localStorage.setItem("orders",JSON.stringify(orders));
 
  document.getElementById("result").innerText =
- good ? "🔥 RENTABLE: $"+rate.toFixed(2)+"/milla"
- : "❌ NO CALIFICA: $"+rate.toFixed(2)+"/milla";
+ good ? "🔥 RENTABLE: $" + rate.toFixed(2) + "/milla"
+ : "❌ NO CALIFICA: $" + rate.toFixed(2) + "/milla";
+
+if(good) {
+    showAlert("¡Pedido rentable!\nPago: $" + pay +
+    "\nDistancia: " + miles +
+    " millas\nGanancia: $" + rate.toFixed(2) + "/milla");
+}
 
  update();
 
